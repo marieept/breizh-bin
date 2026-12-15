@@ -38,6 +38,7 @@ export default function Carte() {
   const [spots, setSpots] = useState([]);
   const [erreur, setErreur] = useState(null);
   const [commune, setCommune] = useState("Toutes");
+  const [couleur, setCouleur] = useState("Toutes");
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
@@ -51,7 +52,17 @@ export default function Carte() {
   }, []);
 
   const communes = ["Toutes", ...new Set(spots.map((s) => s.communes?.nom).filter(Boolean))];
-  const visibles = spots.filter((s) => commune === "Toutes" || s.communes?.nom === commune);
+  const filtresCouleurs = [
+  { cle: "Toutes", label: "Toutes couleurs" },
+  { cle: "rouge", label: "Rouge (> 90 j)" },
+  { cle: "orange", label: "Orange (30–90 j)" },
+  { cle: "vert", label: "Vert (< 30 j)" },
+];
+  const visibles = spots.filter((s) => {
+  const matchCommune = commune === "Toutes" || s.communes?.nom === commune;
+  const matchCouleur = couleur === "Toutes" || etat(s.derniere_collecte) === couleur;
+  return matchCommune && matchCouleur;
+});
   const choisi = spots.find((s) => s.id === selection);
 
   return (
@@ -86,6 +97,49 @@ export default function Carte() {
           </button>
         ))}
       </div>
+
+      {/* Filtres par couleur */}
+<div style={{ display: "flex", gap: 8, padding: "0 16px 8px", overflowX: "auto" }}>
+  {filtresCouleurs.map(({ cle, label }) => {
+    const actif = cle === couleur;
+    const pastille = ETATS[cle]?.fill;
+
+    return (
+      <button
+        key={cle}
+        onClick={() => {
+          setCouleur(cle);
+          setSelection(null);
+        }}
+        style={{
+          flex: "0 0 auto",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+          padding: "6px 12px",
+          borderRadius: 999,
+          border: `1px solid ${actif ? (pastille || TEAL) : "#d8d2c6"}`,
+          background: actif ? (pastille || TEAL) : "white",
+          color: actif ? "white" : "#222",
+          fontWeight: 600,
+          fontSize: 12,
+        }}
+      >
+        {pastille && (
+          <span
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: "50%",
+              background: actif ? "white" : pastille,
+            }}
+          />
+        )}
+        {label}
+      </button>
+    );
+  })}
+</div>
 
       {erreur && <p style={{ padding: 8, margin: 0 }}>Erreur : {erreur}</p>}
 

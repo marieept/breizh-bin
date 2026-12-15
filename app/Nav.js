@@ -24,10 +24,8 @@ export default function Nav() {
   return (
     <nav
       style={{
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        right: 0,
+        position: "sticky",
+        top:0,
         zIndex: 1000,
         display: "flex",
         width: "100%",

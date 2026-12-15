@@ -14,16 +14,21 @@ export default function NouvelleSortie() {
   const [form, setForm] = useState({ code: "", spot_id: "", date_heure: "", organisateur: "", description: "" });
   const [erreur, setErreur] = useState(null);
   const [envoi, setEnvoi] = useState(false);
+  const [minDate, setMinDate] = useState("");
 
   useEffect(() => {
     supabase.from("spots").select("id, nom").order("nom").then(({ data }) => setSpots(data || []));
   }, []);
 
-  const maj = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  useEffect(() => {
+    setMinDate(
+      new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16)
+    );
+  }, []);
 
-  const minDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-  .toISOString()
-  .slice(0, 16);
+  const maj = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   async function envoyer() {
     setErreur(null);

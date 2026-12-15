@@ -1,14 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+import Nav from "./Nav";
 
 const TEAL = "#0f6b75";
 const BEIGE = "#f5f0e8";
@@ -194,11 +190,7 @@ export default function Carte() {
       </div>
 
       {/* Navigation (seule « Carte » existe au Sprint 1) */}
-      <nav style={{ display: "flex", justifyContent: "space-around", padding: "12px 0", background: "white", borderTop: "1px solid #e5dfd3", fontSize: 13 }}>
-        <span style={{ color: TEAL, fontWeight: 700 }}>Carte</span>
-        <span style={{ color: "#999" }}>Sorties</span>
-        <span style={{ color: "#999" }}>Classement</span>
-      </nav>
+      <Nav />
     </div>
   );
 }

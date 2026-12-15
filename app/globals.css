@@ -2,6 +2,8 @@ html, body {
   margin: 0;
   padding: 0;
   background: #f5f0e8;
+  color: #1c2b2d;
+  color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 button { font-family: inherit; }

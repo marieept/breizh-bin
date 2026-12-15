@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import "leaflet/dist/leaflet.css";
 import Nav from "./Nav";
@@ -64,6 +65,10 @@ export default function Carte() {
   const [couleur, setCouleur] = useState("Toutes");
   const [selection, setSelection] = useState(null);
 
+  const [sorties, setSorties] = useState([]);
+  const [chargementSorties, setChargementSorties] = useState(false);
+  const [erreurSorties, setErreurSorties] = useState(null);
+
   useEffect(() => {
     let actif = true;
 
@@ -92,6 +97,47 @@ export default function Carte() {
     };
   }, []);
 
+  // Charger les prochaines sorties de la plage sélectionnée
+  useEffect(() => {
+    let actif = true;
+
+    async function chargerSorties() {
+      if (selection === null) {
+        setSorties([]);
+        setErreurSorties(null);
+        return;
+      }
+
+      setChargementSorties(true);
+      setErreurSorties(null);
+      setSorties([]);
+
+      const { data, error } = await supabase
+        .from("sorties")
+        .select("id, date_heure, organisateur, description")
+        .eq("spot_id", selection)
+        .gte("date_heure", new Date().toISOString())
+        .order("date_heure", { ascending: true });
+
+      if (!actif) return;
+
+      if (error) {
+        setErreurSorties(error.message);
+        setSorties([]);
+      } else {
+        setSorties(data || []);
+      }
+
+      setChargementSorties(false);
+    }
+
+    chargerSorties();
+
+    return () => {
+      actif = false;
+    };
+  }, [selection]);
+
   const communes = [
     "Toutes",
     ...new Set(
@@ -101,7 +147,7 @@ export default function Carte() {
 
   const filtresCouleurs = [
     { cle: "Toutes", label: "Toutes couleurs" },
-    { cle: "rouge", label: "Rouge " },
+    { cle: "rouge", label: "Rouge" },
     { cle: "orange", label: "Orange" },
     { cle: "vert", label: "Vert" },
   ];
@@ -288,6 +334,8 @@ export default function Carte() {
               borderRadius: 16,
               padding: 16,
               boxShadow: "0 2px 10px rgba(0,0,0,.2)",
+              maxHeight: "65%",
+              overflowY: "auto",
             }}
           >
             <div
@@ -302,80 +350,186 @@ export default function Carte() {
                 {choisi.nom}
               </strong>
 
-              <span
+              <button
+                onClick={() => setSelection(null)}
+                aria-label="Fermer"
                 style={{
-                  fontSize: 12,
-                  fontWeight: 600,
-                  padding: "2px 10px",
-                  borderRadius: 999,
-                  background:
-                    ETATS[etat(choisi.derniere_collecte)].badgeBg,
-                  color:
-                    ETATS[etat(choisi.derniere_collecte)].badgeText,
+                  border: "none",
+                  background: "transparent",
+                  fontSize: 22,
+                  cursor: "pointer",
+                  color: "#555",
                 }}
               >
-                {ETATS[etat(choisi.derniere_collecte)].label}
-              </span>
+                ×
+              </button>
             </div>
+
+            <span
+              style={{
+                display: "inline-block",
+                marginTop: 6,
+                fontSize: 12,
+                fontWeight: 600,
+                padding: "3px 10px",
+                borderRadius: 999,
+                background:
+                  ETATS[etat(choisi.derniere_collecte)].badgeBg,
+                color:
+                  ETATS[etat(choisi.derniere_collecte)].badgeText,
+              }}
+            >
+              {ETATS[etat(choisi.derniere_collecte)].label}
+            </span>
 
             <div
               style={{
                 fontSize: 14,
                 color: "#444",
-                margin: "4px 0 12px",
+                margin: "8px 0 16px",
               }}
             >
               {choisi.communes?.nom} ·{" "}
               {texteEtat(choisi.derniere_collecte)}
             </div>
 
-            <a
-              href="/sorties"
-              style={{
-                display: "block",
-                textAlign: "center",
-                padding: 12,
-                borderRadius: 999,
-                background: TEAL,
-                color: "white",
-                fontWeight: 700,
-                fontSize: 15,
-                textDecoration: "none",
-              }}
-            >
-              Voir les sorties
-            </a>
+            <h3 style={{ fontSize: 16, margin: "0 0 10px" }}>
+              Prochaines sorties
+            </h3>
+
+            {chargementSorties && (
+              <p style={{ fontSize: 14, color: "#666" }}>
+                Chargement des sorties…
+              </p>
+            )}
+
+            {erreurSorties && (
+              <p style={{ fontSize: 14, color: "#b42318" }}>
+                Impossible de charger les sorties : {erreurSorties}
+              </p>
+            )}
+
+            {!chargementSorties &&
+              !erreurSorties &&
+              sorties.length === 0 && (
+                <p style={{ fontSize: 14, color: "#666" }}>
+                  Aucune sortie à venir sur cette plage pour le moment.
+                </p>
+              )}
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {sorties.map((s) => (
+                <Link
+                  key={s.id}
+                  href={`/sorties/${s.id}`}
+                  style={{
+                    display: "block",
+                    padding: 12,
+                    borderRadius: 12,
+                    background: BEIGE,
+                    color: "#1c2b2d",
+                    textDecoration: "none",
+                    border: "1px solid #e5dfd3",
+                  }}
+                >
+                  <strong style={{ color: TEAL, fontSize: 14 }}>
+                    {new Date(s.date_heure).toLocaleDateString("fr-FR", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                    })}
+                    {" · "}
+                    {new Date(s.date_heure).toLocaleTimeString("fr-FR", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </strong>
+
+                  {s.organisateur && (
+                    <div style={{ fontSize: 13, marginTop: 4 }}>
+                      Organisé par {s.organisateur}
+                    </div>
+                  )}
+
+                  {s.description && (
+                    <div style={{ fontSize: 13, color: "#555", marginTop: 4 }}>
+                      {s.description}
+                    </div>
+                  )}
+
+                  <div
+                    style={{
+                      fontSize: 12,
+                      color: TEAL,
+                      fontWeight: 700,
+                      marginTop: 8,
+                    }}
+                  >
+                    Voir la sortie →
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         )}
       </div>
 
       {/* Légende */}
-<div style={{ padding: "8px 16px", fontSize: 12, color: "#333", background: BEIGE }}>
-  <div style={{ textAlign: "center", fontWeight: 600, marginBottom: 4, color: "#222" }}>
-    Dernière collecte datant de :
-  </div>
-  <div style={{ display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
-    {[
-      ["rouge", "Plus de 90 j (ou jamais)"],
-      ["orange", "30 à 90 j"],
-      ["vert", "Moins de 30 j"],
-    ].map(([cle, texte]) => (
-      <span key={cle} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-        <span
+      <div
+        style={{
+          padding: "8px 16px",
+          fontSize: 12,
+          color: "#333",
+          background: BEIGE,
+        }}
+      >
+        <div
           style={{
-            width: 12,
-            height: 12,
-            borderRadius: "50%",
-            background: ETATS[cle].fill,
-            border: "2px solid white",
-            boxShadow: "0 0 0 1px #bbb",
+            textAlign: "center",
+            fontWeight: 600,
+            marginBottom: 4,
+            color: "#222",
           }}
-        />
-        {texte}
-      </span>
-    ))}
-  </div>
-</div>
+        >
+          Dernière collecte datant de :
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: 14,
+            flexWrap: "wrap",
+          }}
+        >
+          {[
+            ["rouge", "Plus de 90 j (ou jamais)"],
+            ["orange", "30 à 90 j"],
+            ["vert", "Moins de 30 j"],
+          ].map(([cle, texte]) => (
+            <span
+              key={cle}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+              }}
+            >
+              <span
+                style={{
+                  width: 12,
+                  height: 12,
+                  borderRadius: "50%",
+                  background: ETATS[cle].fill,
+                  border: "2px solid white",
+                  boxShadow: "0 0 0 1px #bbb",
+                }}
+              />
+              {texte}
+            </span>
+          ))}
+        </div>
+      </div>
 
       <Nav />
     </div>

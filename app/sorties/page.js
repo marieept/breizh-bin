@@ -15,6 +15,8 @@ export default function Sorties() {
   const [chargement, setChargement] = useState(true);
   const [commune, setCommune] = useState("Toutes");
 
+  const [nb, setNb] = useState({});
+
   useEffect(() => {
     supabase
       .from("sorties")
@@ -25,6 +27,12 @@ export default function Sorties() {
         if (error) setErreur(error.message);
         else setSorties(data);
         setChargement(false);
+      });
+
+      supabase.rpc("nb_inscrits").then(({ data }) => {
+        const m = {};
+        (data || []).forEach((r) => { m[r.sortie_id] = Number(r.nb); });
+        setNb(m);
       });
   }, []);
 
@@ -73,7 +81,11 @@ export default function Sorties() {
           const d = new Date(s.date_heure);
           const e = ETATS[etat(s.spots?.derniere_collecte)];
           return (
-            <div key={s.id} style={{ background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)" }}>
+            <Link
+              key={s.id}
+              href={`/sorties/${s.id}`}
+              style={{ display: "block", textDecoration: "none", color: "inherit", background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)" }}
+            >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <strong>
                   {d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} · {d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
@@ -86,10 +98,13 @@ export default function Sorties() {
               <div style={{ fontSize: 14, color: "#555" }}>
                 {s.spots?.communes?.nom} · organisé par {s.organisateur}
               </div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: TEAL, marginTop: 4 }}>
+                {nb[s.id] || 0} inscrit{(nb[s.id] || 0) > 1 ? "s" : ""}
+              </div>
               {s.description && (
                 <div style={{ fontSize: 14, color: "#444", marginTop: 6 }}>{s.description}</div>
               )}
-            </div>
+            </Link>
           );
         })}
       </main>

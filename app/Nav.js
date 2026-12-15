@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TEAL = "#0f6b75";
@@ -10,6 +11,10 @@ export default function Nav() {
     ["/", "Carte"],
     ["/sorties", "Sorties"],
   ];
+
+  const actif = (href) =>
+    href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
+
   return (
     <nav
       style={{
@@ -26,13 +31,13 @@ export default function Nav() {
       }}
     >
       {items.map(([href, label]) => (
-        <a
+        <Link
           key={href}
           href={href}
-          style={{ color: path === href ? TEAL : "#999", fontWeight: path === href ? 700 : 400, textDecoration: "none" }}
+          style={{ color: actif(href) ? TEAL : "#999", fontWeight: actif(href) ? 700 : 400, textDecoration: "none" }}
         >
           {label}
-        </a>
+        </Link>
       ))}
     </nav>
   );

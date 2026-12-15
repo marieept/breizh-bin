@@ -32,26 +32,36 @@ export default function Nav() {
         display: "flex",
         width: "100%",
         justifyContent: "space-around",
-        padding: "12px 0",
-        paddingBottom: "calc(12px + env(safe-area-inset-bottom))",
+        alignItems: "center",
+        width: "100%",
+        boxSizing: "border-box",
         background: "white",
-        borderTop: "1px solid #e5dfd3",
-        fontSize: 13,
+        borderBottom: "1px solid #e5dfd3",
+        boxShadow: "0 2px 6px rgba(0, 0, 0, 0.05)",
+        fontSize: 14,
       }}
     >
-      {items.map(([href, label]) => (
-        <Link
-          key={href}
-          href={href}
-          style={{
-            color: actif(href) ? TEAL : "#999",
-            fontWeight: actif(href) ? 700 : 400,
-            textDecoration: "none",
-          }}
-        >
-          {label}
-        </Link>
-      ))}
+      {items.map(([href, label]) => {
+        const isActive = actif(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            style={{
+              flex: 1,
+              textAlign: "center",
+              padding: "11px 0",
+              color: isActive ? TEAL : "#6b7779",
+              fontWeight: isActive ? 700 : 500,
+              textDecoration: "none",
+              borderBottom: isActive ? `3px solid ${TEAL}` : "3px solid transparent",
+              transition: "color 0.15s, border-color 0.15s",
+            }}
+          >
+            {label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

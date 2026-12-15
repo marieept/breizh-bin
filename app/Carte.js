@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -173,10 +172,11 @@ export default function Carte() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100dvh", background: BEIGE }}>
-      {/* En-tête */}
-      {/* En-tête */}
-    {/* En-tête */}
-    <Header />
+      {/* En-tête + Navigation fixes en haut */}
+      <div style={{ position: "sticky", top: 0, zIndex: 1100, width: "100%" }}>
+        <Header />
+        <Nav />
+      </div>
 
       <div
         style={{
@@ -512,8 +512,6 @@ export default function Carte() {
           ))}
         </div>
       </div>
-
-      <Nav />
     </div>
   );
 }

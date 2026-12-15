@@ -32,29 +32,53 @@ export default function Sorties() {
         setChargement(false);
       });
 
-      supabase.rpc("nb_inscrits").then(({ data }) => {
-        const m = {};
-        (data || []).forEach((r) => { m[r.sortie_id] = Number(r.nb); });
-        setNb(m);
-      });
+    supabase.rpc("nb_inscrits").then(({ data }) => {
+      const m = {};
+      (data || []).forEach((r) => { m[r.sortie_id] = Number(r.nb); });
+      setNb(m);
+    });
 
-      supabase
-        .from("sorties")
-        .select("id, date_heure, organisateur, description, spots(nom, derniere_collecte, communes(nom))")
-        .lt("date_heure", new Date().toISOString())
-        .order("date_heure", { ascending: false })
-        .limit(10)
-        .then(({ data }) => setPassees(data || []));
+    supabase
+      .from("sorties")
+      .select("id, date_heure, organisateur, description, spots(nom, derniere_collecte, communes(nom))")
+      .lt("date_heure", new Date().toISOString())
+      .order("date_heure", { ascending: false })
+      .limit(10)
+      .then(({ data }) => setPassees(data || []));
   }, []);
 
-  const communes = ["Toutes", ...new Set(sorties.map((s) => s.spots?.communes?.nom).filter(Boolean))];
+  const communes = [
+    "Toutes",
+    ...new Set(
+      [...sorties, ...passees]
+        .map((s) => s.spots?.communes?.nom)
+        .filter(Boolean)
+    ),
+  ];
   const visibles = sorties.filter((s) => commune === "Toutes" || s.spots?.communes?.nom === commune);
+  const passeesVisibles = passees.filter((s) => commune === "Toutes" || s.spots?.communes?.nom === commune);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", background: BEIGE, color: "#1c2b2d" }}>
-      <Header />
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        minHeight: "100dvh",
+        width: "100%",
+        maxWidth: "100vw",
+        overflowX: "clip",
+        boxSizing: "border-box",
+        background: BEIGE,
+        color: "#1c2b2d",
+      }}
+    >
+      {/* En-tête + Navigation fixes en haut au scroll */}
+      <div style={{ position: "sticky", top: 0, zIndex: 1100, width: "100%" }}>
+        <Header />
+        <Nav />
+      </div>
 
-      <main style={{ flex: 1, padding: "0 16px 16px" }}>
+      <main style={{ flex: 1, width: "100%", maxWidth: 680, margin: "0 auto", padding: "8px 16px 24px", boxSizing: "border-box" }}>
         <h1 style={{ fontSize: 26, margin: "8px 0" }}>Prochaines sorties</h1>
 
         <Link
@@ -92,7 +116,7 @@ export default function Sorties() {
             <Link
               key={s.id}
               href={`/sorties/${s.id}`}
-              style={{ display: "block", textDecoration: "none", color: "inherit", background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)" }}
+              style={{ display: "block", textDecoration: "none", color: "inherit", background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)", boxSizing: "border-box" }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <strong>
@@ -116,16 +140,16 @@ export default function Sorties() {
           );
         })}
 
-        {passees.length > 0 && (
+        {passeesVisibles.length > 0 && (
           <>
             <h2 style={{ fontSize: 20, margin: "24px 0 0" }}>Sorties passées</h2>
-            {passees.map((s) => {
+            {passeesVisibles.map((s) => {
               const d = new Date(s.date_heure);
               return (
                 <Link
                   key={s.id}
                   href={`/sorties/${s.id}`}
-                  style={{ display: "block", textDecoration: "none", color: "inherit", background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)" }}
+                  style={{ display: "block", textDecoration: "none", color: "inherit", background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)", boxSizing: "border-box" }}
                 >
                   <strong>{d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</strong>
                   <div style={{ fontSize: 18, fontWeight: 700, margin: "4px 0" }}>{s.spots?.nom}</div>
@@ -136,8 +160,6 @@ export default function Sorties() {
           </>
         )}
       </main>
-
-      <Nav />
     </div>
   );
 }

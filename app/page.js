@@ -9,52 +9,95 @@ const BEIGE = "#f5f0e8";
 
 export default function Accueil() {
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", background: BEIGE, color: "#1c2b2d" }}>
-      <Header />
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        minHeight: "100dvh",
+        width: "100%",
+        maxWidth: "100vw",
+        overflowX: "clip",
+        boxSizing: "border-box",
+        background: BEIGE,
+        color: "#1c2b2d",
+      }}
+    >
+      {/* En-tête + Navigation fixes en haut au scroll */}
+      <div style={{ position: "sticky", top: 0, zIndex: 1100, width: "100%" }}>
+        <Header />
+        <Nav />
+      </div>
 
-      <main style={{ flex: 1, padding: "20px 16px 32px", maxWidth: 680, margin: "0 auto", width: "100%" }}>
+      <main
+        style={{
+          flex: 1,
+          width: "100%",
+          maxWidth: 680,
+          margin: "0 auto",
+          padding: "16px 14px 28px",
+          boxSizing: "border-box",
+        }}
+      >
         {/* Section Hero */}
         <section
           style={{
             background: "white",
             borderRadius: 20,
-            padding: "24px 20px",
+            padding: "20px 16px",
             boxShadow: "0 2px 10px rgba(0, 0, 0, 0.06)",
             textAlign: "center",
+            boxSizing: "border-box",
           }}
         >
           <img
             src="/logo.png"
             alt="Logo Breizh & Bin"
             style={{
-              width: 76,
-              height: 76,
+              width: 72,
+              height: 72,
               borderRadius: "50%",
               objectFit: "cover",
               border: `3px solid ${TEAL}`,
-              marginBottom: 12,
-            }}
-          />
-          <span
-            style={{
-              display: "inline-block",
-              fontSize: 12,
-              fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "0.5px",
-              padding: "4px 12px",
-              borderRadius: 999,
-              background: "#e3f1f3",
-              color: TEAL,
               marginBottom: 10,
             }}
+          />
+          <div>
+            <span
+              style={{
+                display: "inline-block",
+                fontSize: 11,
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+                padding: "4px 10px",
+                borderRadius: 999,
+                background: "#e3f1f3",
+                color: TEAL,
+                marginBottom: 8,
+              }}
+            >
+              Action citoyenne · Rade de Brest
+            </span>
+          </div>
+          <h1
+            style={{
+              fontSize: 22,
+              fontWeight: 800,
+              lineHeight: 1.25,
+              margin: "4px 0 10px",
+              color: "#132a2e",
+            }}
           >
-            Action citoyenne · Rade de Brest
-          </span>
-          <h1 style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2, margin: "4px 0 12px", color: "#132a2e" }}>
             Protégeons ensemble le littoral de la rade de Brest
           </h1>
-          <p style={{ fontSize: 15, lineHeight: 1.55, color: "#4a5c5e", margin: "0 0 20px" }}>
+          <p
+            style={{
+              fontSize: 14,
+              lineHeight: 1.5,
+              color: "#4a5c5e",
+              margin: "0 0 18px",
+            }}
+          >
             <strong>Breizh &amp; Bin</strong> recense l&apos;état de propreté des plages, criques et cales autour de Brest pour cibler les zones prioritaires et organiser des ramassages citoyens.
           </p>
 
@@ -63,12 +106,14 @@ export default function Accueil() {
               href="/carte"
               style={{
                 display: "block",
-                padding: "14px 20px",
+                width: "100%",
+                boxSizing: "border-box",
+                padding: "13px 16px",
                 borderRadius: 999,
                 background: TEAL,
                 color: "white",
                 fontWeight: 700,
-                fontSize: 16,
+                fontSize: 15,
                 textDecoration: "none",
                 boxShadow: "0 3px 8px rgba(15, 107, 117, 0.25)",
               }}
@@ -79,13 +124,15 @@ export default function Accueil() {
               href="/sorties"
               style={{
                 display: "block",
-                padding: "12px 20px",
+                width: "100%",
+                boxSizing: "border-box",
+                padding: "11px 16px",
                 borderRadius: 999,
                 background: "white",
                 color: TEAL,
                 border: `2px solid ${TEAL}`,
                 fontWeight: 700,
-                fontSize: 15,
+                fontSize: 14,
                 textDecoration: "none",
               }}
             >
@@ -95,8 +142,15 @@ export default function Accueil() {
         </section>
 
         {/* Comment ça marche */}
-        <section style={{ marginTop: 24 }}>
-          <h2 style={{ fontSize: 19, fontWeight: 700, margin: "0 0 12px 4px", color: "#132a2e" }}>
+        <section style={{ marginTop: 20 }}>
+          <h2
+            style={{
+              fontSize: 18,
+              fontWeight: 700,
+              margin: "0 0 10px 4px",
+              color: "#132a2e",
+            }}
+          >
             Comment ça marche ?
           </h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -122,22 +176,23 @@ export default function Accueil() {
                 style={{
                   display: "flex",
                   alignItems: "flex-start",
-                  gap: 14,
+                  gap: 12,
                   background: "white",
                   borderRadius: 16,
-                  padding: 16,
+                  padding: 14,
                   boxShadow: "0 1px 4px rgba(0, 0, 0, 0.06)",
+                  boxSizing: "border-box",
                 }}
               >
                 <div
                   style={{
-                    flex: "0 0 32px",
-                    height: 32,
+                    flex: "0 0 30px",
+                    height: 30,
                     borderRadius: "50%",
                     background: TEAL,
                     color: "white",
                     fontWeight: 700,
-                    fontSize: 15,
+                    fontSize: 14,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -145,9 +200,13 @@ export default function Accueil() {
                 >
                   {etape.numero}
                 </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 3 }}>{etape.titre}</div>
-                  <div style={{ fontSize: 14, lineHeight: 1.45, color: "#4a5c5e" }}>{etape.texte}</div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 3 }}>
+                    {etape.titre}
+                  </div>
+                  <div style={{ fontSize: 13.5, lineHeight: 1.45, color: "#4a5c5e" }}>
+                    {etape.texte}
+                  </div>
                 </div>
               </div>
             ))}
@@ -157,17 +216,25 @@ export default function Accueil() {
         {/* Code couleur des spots */}
         <section
           style={{
-            marginTop: 24,
+            marginTop: 20,
             background: "white",
             borderRadius: 16,
-            padding: 18,
+            padding: 16,
             boxShadow: "0 1px 4px rgba(0, 0, 0, 0.06)",
+            boxSizing: "border-box",
           }}
         >
-          <h2 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 6px", color: "#132a2e" }}>
+          <h2
+            style={{
+              fontSize: 17,
+              fontWeight: 700,
+              margin: "0 0 6px",
+              color: "#132a2e",
+            }}
+          >
             Comprendre les couleurs de la carte
           </h2>
-          <p style={{ fontSize: 13, color: "#555", margin: "0 0 14px" }}>
+          <p style={{ fontSize: 13, color: "#555", margin: "0 0 12px" }}>
             La couleur de chaque point indique l&apos;ancienneté de la dernière collecte enregistrée :
           </p>
 
@@ -189,7 +256,7 @@ export default function Accueil() {
                 detail: "Spot nettoyé récemment par la communauté.",
               },
             ].map((item) => (
-              <div key={item.titre} style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+              <div key={item.titre} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <span
                   style={{
                     flex: "0 0 14px",
@@ -201,8 +268,10 @@ export default function Accueil() {
                     boxShadow: "0 0 0 1px #bbb",
                   }}
                 />
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: "#1c2b2d" }}>{item.titre}</div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1c2b2d" }}>
+                    {item.titre}
+                  </div>
                   <div style={{ fontSize: 13, color: "#555" }}>{item.detail}</div>
                 </div>
               </div>
@@ -210,8 +279,6 @@ export default function Accueil() {
           </div>
         </section>
       </main>
-
-      <Nav />
     </div>
   );
 }

@@ -169,7 +169,7 @@ export default function Classement() {
 
       <Nav />
 
-      <main style={{ flex: 1, padding: "0 16px 16px" }}>
+      <main style={{ flex: 1, width: "100%", maxWidth: 680, margin: "0 auto", padding: "8px 16px 24px", boxSizing: "border-box" }}>
         <h1 style={{ fontSize: 26, margin: "8px 0" }}>
           Classement des communes
         </h1>

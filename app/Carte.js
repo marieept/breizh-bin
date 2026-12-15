@@ -7,6 +7,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import "leaflet/dist/leaflet.css";
 import Nav from "./Nav";
+import Header from "./Header";
 
 const TEAL = "#0f6b75";
 const BEIGE = "#f5f0e8";
@@ -171,30 +172,11 @@ export default function Carte() {
   const choisi = spots.find((s) => s.id === selection);
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100dvh",
-        background: BEIGE,
-      }}
-    >
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "12px 16px 4px",
-        }}
-      >
-        <span style={{ fontSize: 20, fontWeight: 700, color: TEAL }}>
-          Breizh &amp; Bin
-        </span>
-
-        <span style={{ fontSize: 13, color: "#555" }}>
-          Rade de Brest
-        </span>
-      </header>
+    <div style={{ display: "flex", flexDirection: "column", height: "100dvh", background: BEIGE }}>
+      {/* En-tête */}
+      {/* En-tête */}
+    {/* En-tête */}
+    <Header />
 
       <div
         style={{

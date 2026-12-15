@@ -11,7 +11,20 @@ export default function Nav() {
     ["/sorties", "Sorties"],
   ];
   return (
-    <nav style={{ display: "flex", justifyContent: "space-around", padding: "12px 0", background: "white", borderTop: "1px solid #e5dfd3", fontSize: 13 }}>
+    <nav
+      style={{
+        position: "sticky",
+        bottom: 0,
+        zIndex: 1000,
+        display: "flex",
+        justifyContent: "space-around",
+        padding: "12px 0",
+        paddingBottom: "calc(12px + env(safe-area-inset-bottom))",
+        background: "white",
+        borderTop: "1px solid #e5dfd3",
+        fontSize: 13,
+      }}
+    >
       {items.map(([href, label]) => (
         <a
           key={href}

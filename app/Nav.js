@@ -8,7 +8,8 @@ const TEAL = "#0f6b75";
 export default function Nav() {
   const path = usePathname();
   const items = [
-    ["/", "Carte"],
+    ["/", "Accueil"],
+    ["/carte", "Carte"],
     ["/sorties", "Sorties"],
   ];
 
@@ -34,7 +35,11 @@ export default function Nav() {
         <Link
           key={href}
           href={href}
-          style={{ color: actif(href) ? TEAL : "#999", fontWeight: actif(href) ? 700 : 400, textDecoration: "none" }}
+          style={{
+            color: actif(href) ? TEAL : "#999",
+            fontWeight: actif(href) ? 700 : 400,
+            textDecoration: "none",
+          }}
         >
           {label}
         </Link>

@@ -35,6 +35,7 @@ function texteEtat(date) {
 }
 
 export default function Carte() {
+  const [pret, setPret] = useState(false);
   const [spots, setSpots] = useState([]);
   const [erreur, setErreur] = useState(null);
   const [commune, setCommune] = useState("Toutes");
@@ -42,6 +43,7 @@ export default function Carte() {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
+    setPret(true);
     supabase
       .from("spots")
       .select("id, nom, latitude, longitude, derniere_collecte, communes(nom)")
@@ -53,16 +55,16 @@ export default function Carte() {
 
   const communes = ["Toutes", ...new Set(spots.map((s) => s.communes?.nom).filter(Boolean))];
   const filtresCouleurs = [
-  { cle: "Toutes", label: "Toutes couleurs" },
-  { cle: "rouge", label: "Rouge (> 90 j)" },
-  { cle: "orange", label: "Orange (30–90 j)" },
-  { cle: "vert", label: "Vert (< 30 j)" },
-];
+    { cle: "Toutes", label: "Toutes couleurs" },
+    { cle: "rouge", label: "Rouge (> 90 j)" },
+    { cle: "orange", label: "Orange (30–90 j)" },
+    { cle: "vert", label: "Vert (< 30 j)" },
+  ];
   const visibles = spots.filter((s) => {
-  const matchCommune = commune === "Toutes" || s.communes?.nom === commune;
-  const matchCouleur = couleur === "Toutes" || etat(s.derniere_collecte) === couleur;
-  return matchCommune && matchCouleur;
-});
+    const matchCommune = commune === "Toutes" || s.communes?.nom === commune;
+    const matchCouleur = couleur === "Toutes" || etat(s.derniere_collecte) === couleur;
+    return matchCommune && matchCouleur;
+  });
   const choisi = spots.find((s) => s.id === selection);
 
   return (
@@ -99,72 +101,74 @@ export default function Carte() {
       </div>
 
       {/* Filtres par couleur */}
-<div style={{ display: "flex", gap: 8, padding: "0 16px 8px", overflowX: "auto" }}>
-  {filtresCouleurs.map(({ cle, label }) => {
-    const actif = cle === couleur;
-    const pastille = ETATS[cle]?.fill;
+      <div style={{ display: "flex", gap: 8, padding: "0 16px 8px", overflowX: "auto" }}>
+        {filtresCouleurs.map(({ cle, label }) => {
+          const actif = cle === couleur;
+          const pastille = ETATS[cle]?.fill;
 
-    return (
-      <button
-        key={cle}
-        onClick={() => {
-          setCouleur(cle);
-          setSelection(null);
-        }}
-        style={{
-          flex: "0 0 auto",
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 6,
-          padding: "6px 12px",
-          borderRadius: 999,
-          border: `1px solid ${actif ? (pastille || TEAL) : "#d8d2c6"}`,
-          background: actif ? (pastille || TEAL) : "white",
-          color: actif ? "white" : "#222",
-          fontWeight: 600,
-          fontSize: 12,
-        }}
-      >
-        {pastille && (
-          <span
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: "50%",
-              background: actif ? "white" : pastille,
-            }}
-          />
-        )}
-        {label}
-      </button>
-    );
-  })}
-</div>
+          return (
+            <button
+              key={cle}
+              onClick={() => {
+                setCouleur(cle);
+                setSelection(null);
+              }}
+              style={{
+                flex: "0 0 auto",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "6px 12px",
+                borderRadius: 999,
+                border: `1px solid ${actif ? (pastille || TEAL) : "#d8d2c6"}`,
+                background: actif ? (pastille || TEAL) : "white",
+                color: actif ? "white" : "#222",
+                fontWeight: 600,
+                fontSize: 12,
+              }}
+            >
+              {pastille && (
+                <span
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: "50%",
+                    background: actif ? "white" : pastille,
+                  }}
+                />
+              )}
+              {label}
+            </button>
+          );
+        })}
+      </div>
 
       {erreur && <p style={{ padding: 8, margin: 0 }}>Erreur : {erreur}</p>}
 
       {/* Carte + carte-résumé */}
       <div style={{ flex: 1, position: "relative", minHeight: 0 }}>
-        <MapContainer center={[48.38, -4.45]} zoom={12} style={{ height: "100%", width: "100%" }}>
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          {visibles.map((s) => (
-            <CircleMarker
-              key={s.id}
-              center={[s.latitude, s.longitude]}
-              radius={s.id === selection ? 14 : 11}
-              eventHandlers={{ click: () => setSelection(s.id) }}
-              pathOptions={{
-                color: s.id === selection ? "#111" : "white",
-                weight: s.id === selection ? 3 : 2,
-                fillColor: ETATS[etat(s.derniere_collecte)].fill,
-                fillOpacity: 1,
-              }}
+        {pret && (
+          <MapContainer key="carte-rade" center={[48.38, -4.45]} zoom={12} style={{ height: "100%", width: "100%" }}>
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-          ))}
-        </MapContainer>
+            {visibles.map((s) => (
+              <CircleMarker
+                key={s.id}
+                center={[s.latitude, s.longitude]}
+                radius={s.id === selection ? 14 : 11}
+                eventHandlers={{ click: () => setSelection(s.id) }}
+                pathOptions={{
+                  color: s.id === selection ? "#111" : "white",
+                  weight: s.id === selection ? 3 : 2,
+                  fillColor: ETATS[etat(s.derniere_collecte)].fill,
+                  fillOpacity: 1,
+                }}
+              />
+            ))}
+          </MapContainer>
+        )}
 
         {choisi && (
           <div
@@ -198,18 +202,20 @@ export default function Carte() {
             <div style={{ fontSize: 14, color: "#444", margin: "4px 0 12px" }}>
               {choisi.communes?.nom} · {texteEtat(choisi.derniere_collecte)}
             </div>
-            {/* Sera relié à la liste des sorties au Sprint 2 */}
-           <a href="/sorties" 
-              style={{ 
-                display: "block", 
-                textAlign: "center", 
-                padding: 12, 
-                borderRadius: 999, 
-                background: TEAL, 
+            <a
+              href="/sorties"
+              style={{
+                display: "block",
+                textAlign: "center",
+                padding: 12,
+                borderRadius: 999,
+                background: TEAL,
                 color: "white",
-                fontWeight: 700, 
-                fontSize: 15, 
-                textDecoration: "none" }}>
+                fontWeight: 700,
+                fontSize: 15,
+                textDecoration: "none",
+              }}
+            >
               Voir les sorties
             </a>
           </div>
@@ -239,7 +245,7 @@ export default function Carte() {
         ))}
       </div>
 
-      {/* Navigation (seule « Carte » existe au Sprint 1) */}
+      {/* Navigation */}
       <Nav />
     </div>
   );

@@ -199,22 +199,19 @@ export default function Carte() {
               {choisi.communes?.nom} · {texteEtat(choisi.derniere_collecte)}
             </div>
             {/* Sera relié à la liste des sorties au Sprint 2 */}
-            <button
-              disabled
-              style={{
-                width: "100%",
-                padding: 12,
-                borderRadius: 999,
-                border: "none",
-                background: TEAL,
+           <a href="/sorties" 
+              style={{ 
+                display: "block", 
+                textAlign: "center", 
+                padding: 12, 
+                borderRadius: 999, 
+                background: TEAL, 
                 color: "white",
-                fontWeight: 700,
-                fontSize: 15,
-                opacity: 0.5,
-              }}
-            >
-              Voir les sorties ici (bientôt)
-            </button>
+                fontWeight: 700, 
+                fontSize: 15, 
+                textDecoration: "none" }}>
+              Voir les sorties
+            </a>
           </div>
         )}
       </div>

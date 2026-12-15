@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
+import { supabase } from "@/lib/supabase";
 import "leaflet/dist/leaflet.css";
 import Nav from "./Nav";
 import Header from "./Header";
@@ -11,32 +12,53 @@ const TEAL = "#0f6b75";
 const BEIGE = "#f5f0e8";
 
 const ETATS = {
-  rouge: { label: "Rouge", fill: "#d64545", badgeBg: "#fde2e2", badgeText: "#b42318" },
-  orange: { label: "Orange", fill: "#e8a82e", badgeBg: "#fdf0cf", badgeText: "#8a5a00" },
-  vert: { label: "Vert", fill: "#2e8b57", badgeBg: "#d8f0df", badgeText: "#1f6b3a" },
+  rouge: {
+    label: "Rouge",
+    fill: "#d64545",
+    badgeBg: "#fde2e2",
+    badgeText: "#b42318",
+  },
+  orange: {
+    label: "Orange",
+    fill: "#e8a82e",
+    badgeBg: "#fdf0cf",
+    badgeText: "#8a5a00",
+  },
+  vert: {
+    label: "Vert",
+    fill: "#2e8b57",
+    badgeBg: "#d8f0df",
+    badgeText: "#1f6b3a",
+  },
 };
 
 function joursDepuis(date) {
   if (!date) return null;
-  return Math.floor((Date.now() - new Date(date).getTime()) / 86400000);
+
+  return Math.floor(
+    (Date.now() - new Date(date).getTime()) / 86400000
+  );
 }
 
 function etat(date) {
   const j = joursDepuis(date);
+
   if (j === null || j >= 90) return "rouge";
   if (j >= 30) return "orange";
+
   return "vert";
 }
 
 function texteEtat(date) {
   const j = joursDepuis(date);
+
   if (j === null) return "aucune collecte enregistrée";
   if (j >= 90) return "aucune collecte depuis plus de 90 jours";
+
   return `dernière collecte il y a ${j} jour${j > 1 ? "s" : ""}`;
 }
 
 export default function Carte() {
-  const [pret, setPret] = useState(false);
   const [spots, setSpots] = useState([]);
   const [erreur, setErreur] = useState(null);
   const [commune, setCommune] = useState("Toutes");
@@ -44,28 +66,63 @@ export default function Carte() {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
-    setPret(true);
-    supabase
-      .from("spots")
-      .select("id, nom, latitude, longitude, derniere_collecte, communes(nom)")
-      .then(({ data, error }) => {
-        if (error) setErreur(error.message);
-        else setSpots(data);
-      });
+    let actif = true;
+
+    async function chargerSpots() {
+      const { data, error } = await supabase
+        .from("spots")
+        .select(
+          "id, nom, latitude, longitude, derniere_collecte, communes(nom)"
+        );
+
+      if (!actif) return;
+
+      if (error) {
+        setErreur(error.message);
+        setSpots([]);
+      } else {
+        setSpots(data || []);
+        setErreur(null);
+      }
+    }
+
+    chargerSpots();
+
+    return () => {
+      actif = false;
+    };
   }, []);
 
-  const communes = ["Toutes", ...new Set(spots.map((s) => s.communes?.nom).filter(Boolean))];
+  const communes = [
+    "Toutes",
+    ...new Set(
+      spots.map((s) => s.communes?.nom).filter(Boolean)
+    ),
+  ];
+
   const filtresCouleurs = [
     { cle: "Toutes", label: "Toutes couleurs" },
     { cle: "rouge", label: "Rouge " },
     { cle: "orange", label: "Orange" },
     { cle: "vert", label: "Vert" },
   ];
+
   const visibles = spots.filter((s) => {
-    const matchCommune = commune === "Toutes" || s.communes?.nom === commune;
-    const matchCouleur = couleur === "Toutes" || etat(s.derniere_collecte) === couleur;
-    return matchCommune && matchCouleur;
+    const matchCommune =
+      commune === "Toutes" || s.communes?.nom === commune;
+
+    const matchCouleur =
+      couleur === "Toutes" ||
+      etat(s.derniere_collecte) === couleur;
+
+    return (
+      matchCommune &&
+      matchCouleur &&
+      s.latitude != null &&
+      s.longitude != null
+    );
   });
+
   const choisi = spots.find((s) => s.id === selection);
 
   return (
@@ -75,8 +132,14 @@ export default function Carte() {
     {/* En-tête */}
     <Header />
 
-      {/* Filtres */}
-      <div style={{ display: "flex", gap: 8, padding: "8px 16px", overflowX: "auto" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          padding: "8px 16px",
+          overflowX: "auto",
+        }}
+      >
         {communes.map((c) => (
           <button
             key={c}
@@ -88,7 +151,9 @@ export default function Carte() {
               flex: "0 0 auto",
               padding: "8px 16px",
               borderRadius: 999,
-              border: `1px solid ${c === commune ? TEAL : "#d8d2c6"}`,
+              border: `1px solid ${
+                c === commune ? TEAL : "#d8d2c6"
+              }`,
               background: c === commune ? TEAL : "white",
               color: c === commune ? "white" : "#222",
               fontWeight: 600,
@@ -100,8 +165,14 @@ export default function Carte() {
         ))}
       </div>
 
-      {/* Filtres par couleur */}
-      <div style={{ display: "flex", gap: 8, padding: "0 16px 8px", overflowX: "auto" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          padding: "0 16px 8px",
+          overflowX: "auto",
+        }}
+      >
         {filtresCouleurs.map(({ cle, label }) => {
           const actif = cle === couleur;
           const pastille = ETATS[cle]?.fill;
@@ -120,8 +191,10 @@ export default function Carte() {
                 gap: 6,
                 padding: "6px 12px",
                 borderRadius: 999,
-                border: `1px solid ${actif ? (pastille || TEAL) : "#d8d2c6"}`,
-                background: actif ? (pastille || TEAL) : "white",
+                border: `1px solid ${
+                  actif ? pastille || TEAL : "#d8d2c6"
+                }`,
+                background: actif ? pastille || TEAL : "white",
                 color: actif ? "white" : "#222",
                 fontWeight: 600,
                 fontSize: 12,
@@ -137,38 +210,53 @@ export default function Carte() {
                   }}
                 />
               )}
+
               {label}
             </button>
           );
         })}
       </div>
 
-      {erreur && <p style={{ padding: 8, margin: 0 }}>Erreur : {erreur}</p>}
+      {erreur && (
+        <p style={{ padding: 8, margin: 0 }}>
+          Erreur : {erreur}
+        </p>
+      )}
 
-      {/* Carte + carte-résumé */}
-      <div style={{ flex: 1, position: "relative", minHeight: 0 }}>
-        {pret && (
-          <MapContainer key="carte-rade" center={[48.38, -4.45]} zoom={12} style={{ height: "100%", width: "100%" }}>
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      <div
+        style={{
+          flex: 1,
+          position: "relative",
+          minHeight: 0,
+        }}
+      >
+        <MapContainer
+          center={[48.38, -4.45]}
+          zoom={12}
+          style={{ height: "100%", width: "100%" }}
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+
+          {visibles.map((s) => (
+            <CircleMarker
+              key={s.id}
+              center={[s.latitude, s.longitude]}
+              radius={s.id === selection ? 14 : 11}
+              eventHandlers={{
+                click: () => setSelection(s.id),
+              }}
+              pathOptions={{
+                color: s.id === selection ? "#111" : "white",
+                weight: s.id === selection ? 3 : 2,
+                fillColor: ETATS[etat(s.derniere_collecte)].fill,
+                fillOpacity: 1,
+              }}
             />
-            {visibles.map((s) => (
-              <CircleMarker
-                key={s.id}
-                center={[s.latitude, s.longitude]}
-                radius={s.id === selection ? 14 : 11}
-                eventHandlers={{ click: () => setSelection(s.id) }}
-                pathOptions={{
-                  color: s.id === selection ? "#111" : "white",
-                  weight: s.id === selection ? 3 : 2,
-                  fillColor: ETATS[etat(s.derniere_collecte)].fill,
-                  fillOpacity: 1,
-                }}
-              />
-            ))}
-          </MapContainer>
-        )}
+          ))}
+        </MapContainer>
 
         {choisi && (
           <div
@@ -184,24 +272,45 @@ export default function Carte() {
               boxShadow: "0 2px 10px rgba(0,0,0,.2)",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-              <strong style={{ fontSize: 17 }}>{choisi.nom}</strong>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <strong style={{ fontSize: 17 }}>
+                {choisi.nom}
+              </strong>
+
               <span
                 style={{
                   fontSize: 12,
                   fontWeight: 600,
                   padding: "2px 10px",
                   borderRadius: 999,
-                  background: ETATS[etat(choisi.derniere_collecte)].badgeBg,
-                  color: ETATS[etat(choisi.derniere_collecte)].badgeText,
+                  background:
+                    ETATS[etat(choisi.derniere_collecte)].badgeBg,
+                  color:
+                    ETATS[etat(choisi.derniere_collecte)].badgeText,
                 }}
               >
                 {ETATS[etat(choisi.derniere_collecte)].label}
               </span>
             </div>
-            <div style={{ fontSize: 14, color: "#444", margin: "4px 0 12px" }}>
-              {choisi.communes?.nom} · {texteEtat(choisi.derniere_collecte)}
+
+            <div
+              style={{
+                fontSize: 14,
+                color: "#444",
+                margin: "4px 0 12px",
+              }}
+            >
+              {choisi.communes?.nom} ·{" "}
+              {texteEtat(choisi.derniere_collecte)}
             </div>
+
             <a
               href="/sorties"
               style={{
@@ -250,7 +359,6 @@ export default function Carte() {
   </div>
 </div>
 
-      {/* Navigation */}
       <Nav />
     </div>
   );

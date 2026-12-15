@@ -16,6 +16,10 @@ export default function Sorties() {
   const [chargement, setChargement] = useState(true);
   const [commune, setCommune] = useState("Toutes");
 
+  const [nb, setNb] = useState({});
+
+  const [passees, setPassees] = useState([]);
+
   useEffect(() => {
     supabase
       .from("sorties")
@@ -27,6 +31,20 @@ export default function Sorties() {
         else setSorties(data);
         setChargement(false);
       });
+
+      supabase.rpc("nb_inscrits").then(({ data }) => {
+        const m = {};
+        (data || []).forEach((r) => { m[r.sortie_id] = Number(r.nb); });
+        setNb(m);
+      });
+
+      supabase
+        .from("sorties")
+        .select("id, date_heure, organisateur, description, spots(nom, derniere_collecte, communes(nom))")
+        .lt("date_heure", new Date().toISOString())
+        .order("date_heure", { ascending: false })
+        .limit(10)
+        .then(({ data }) => setPassees(data || []));
   }, []);
 
   const communes = ["Toutes", ...new Set(sorties.map((s) => s.spots?.communes?.nom).filter(Boolean))];
@@ -71,7 +89,11 @@ export default function Sorties() {
           const d = new Date(s.date_heure);
           const e = ETATS[etat(s.spots?.derniere_collecte)];
           return (
-            <div key={s.id} style={{ background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)" }}>
+            <Link
+              key={s.id}
+              href={`/sorties/${s.id}`}
+              style={{ display: "block", textDecoration: "none", color: "inherit", background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)" }}
+            >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <strong>
                   {d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} · {d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
@@ -84,12 +106,35 @@ export default function Sorties() {
               <div style={{ fontSize: 14, color: "#555" }}>
                 {s.spots?.communes?.nom} · organisé par {s.organisateur}
               </div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: TEAL, marginTop: 4 }}>
+                {nb[s.id] || 0} inscrit{(nb[s.id] || 0) > 1 ? "s" : ""}
+              </div>
               {s.description && (
                 <div style={{ fontSize: 14, color: "#444", marginTop: 6 }}>{s.description}</div>
               )}
-            </div>
+            </Link>
           );
         })}
+
+        {passees.length > 0 && (
+          <>
+            <h2 style={{ fontSize: 20, margin: "24px 0 0" }}>Sorties passées</h2>
+            {passees.map((s) => {
+              const d = new Date(s.date_heure);
+              return (
+                <Link
+                  key={s.id}
+                  href={`/sorties/${s.id}`}
+                  style={{ display: "block", textDecoration: "none", color: "inherit", background: "white", borderRadius: 16, padding: 16, marginTop: 12, boxShadow: "0 1px 4px rgba(0,0,0,.1)" }}
+                >
+                  <strong>{d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</strong>
+                  <div style={{ fontSize: 18, fontWeight: 700, margin: "4px 0" }}>{s.spots?.nom}</div>
+                  <div style={{ fontSize: 14, color: "#555" }}>{s.spots?.communes?.nom} · organisé par {s.organisateur}</div>
+                </Link>
+              );
+            })}
+          </>
+        )}
       </main>
 
       <Nav />

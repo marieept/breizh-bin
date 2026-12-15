@@ -217,7 +217,6 @@ export default function Carte() {
       </div>
 
       {/* Légende */}
-            {/* Légende */}
       <div style={{ display: "flex", justifyContent: "center", gap: 16, padding: "8px 16px", fontSize: 12, color: "#333", flexWrap: "wrap" }}>
         {[
           ["rouge", "> 90 j"],

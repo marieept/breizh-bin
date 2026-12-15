@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { ETATS, etat } from "@/lib/etat";
 import Nav from "../Nav";
+import Header from "../Header";
 
 const TEAL = "#0f6b75";
 const BEIGE = "#f5f0e8";
@@ -33,10 +34,7 @@ export default function Sorties() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", background: BEIGE, color: "#1c2b2d" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px 4px" }}>
-        <span style={{ fontSize: 20, fontWeight: 700, color: TEAL }}>Breizh &amp; Bin</span>
-        <span style={{ fontSize: 13, color: "#555" }}>Rade de Brest</span>
-      </header>
+      <Header />
 
       <main style={{ flex: 1, padding: "0 16px 16px" }}>
         <h1 style={{ fontSize: 26, margin: "8px 0" }}>Prochaines sorties</h1>

@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import Nav from "./Nav";
+import Header from "./Header";
 
 const TEAL = "#0f6b75";
 const BEIGE = "#f5f0e8";
@@ -70,10 +71,9 @@ export default function Carte() {
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100dvh", background: BEIGE }}>
       {/* En-tête */}
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px 4px" }}>
-        <span style={{ fontSize: 20, fontWeight: 700, color: TEAL }}>Breizh &amp; Bin</span>
-        <span style={{ fontSize: 13, color: "#555" }}>Rade de Brest</span>
-      </header>
+      {/* En-tête */}
+    {/* En-tête */}
+    <Header />
 
       {/* Filtres */}
       <div style={{ display: "flex", gap: 8, padding: "8px 16px", overflowX: "auto" }}>

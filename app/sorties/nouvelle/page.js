@@ -1,0 +1,79 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+import Nav from "../../Nav";
+
+const TEAL = "#0f6b75";
+const champ = { width: "100%", padding: 12, borderRadius: 12, border: "1px solid #d8d2c6", fontSize: 16, boxSizing: "border-box", marginBottom: 12 };
+
+export default function NouvelleSortie() {
+  const router = useRouter();
+  const [spots, setSpots] = useState([]);
+  const [form, setForm] = useState({ code: "", spot_id: "", date_heure: "", organisateur: "", description: "" });
+  const [erreur, setErreur] = useState(null);
+  const [envoi, setEnvoi] = useState(false);
+
+  useEffect(() => {
+    supabase.from("spots").select("id, nom").order("nom").then(({ data }) => setSpots(data || []));
+  }, []);
+
+  const maj = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  async function envoyer() {
+    setErreur(null);
+    if (!form.code || !form.spot_id || !form.date_heure || !form.organisateur) {
+      setErreur("Merci de remplir tous les champs obligatoires.");
+      return;
+    }
+    setEnvoi(true);
+    const { error } = await supabase.rpc("creer_sortie", {
+      p_code: form.code,
+      p_spot_id: Number(form.spot_id),
+      p_date_heure: new Date(form.date_heure).toISOString(),
+      p_description: form.description,
+      p_organisateur: form.organisateur,
+    });
+    setEnvoi(false);
+    if (error) setErreur(error.message);
+    else router.push("/sorties");
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", background: "#f5f0e8" }}>
+      <main style={{ flex: 1, padding: 16 }}>
+        <h1 style={{ fontSize: 26, color: TEAL }}>Créer une sortie</h1>
+
+        <label>Code organisateur *</label>
+        <input style={champ} type="password" value={form.code} onChange={maj("code")} />
+
+        <label>Spot *</label>
+        <select style={champ} value={form.spot_id} onChange={maj("spot_id")}>
+          <option value="">Choisir un spot</option>
+          {spots.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
+        </select>
+
+        <label>Date et heure *</label>
+        <input style={champ} type="datetime-local" value={form.date_heure} onChange={maj("date_heure")} />
+
+        <label>Votre nom *</label>
+        <input style={champ} value={form.organisateur} onChange={maj("organisateur")} />
+
+        <label>Description</label>
+        <textarea style={{ ...champ, minHeight: 80 }} value={form.description} onChange={maj("description")} />
+
+        {erreur && <p style={{ color: "#b42318" }}>{erreur}</p>}
+
+        <button
+          onClick={envoyer}
+          disabled={envoi}
+          style={{ width: "100%", padding: 14, borderRadius: 999, border: "none", background: TEAL, color: "white", fontWeight: 700, fontSize: 16 }}
+        >
+          {envoi ? "Envoi…" : "Créer la sortie"}
+        </button>
+      </main>
+      <Nav />
+    </div>
+  );
+}

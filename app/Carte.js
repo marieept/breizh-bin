@@ -56,9 +56,9 @@ export default function Carte() {
   const communes = ["Toutes", ...new Set(spots.map((s) => s.communes?.nom).filter(Boolean))];
   const filtresCouleurs = [
     { cle: "Toutes", label: "Toutes couleurs" },
-    { cle: "rouge", label: "Rouge (> 90 j)" },
-    { cle: "orange", label: "Orange (30–90 j)" },
-    { cle: "vert", label: "Vert (< 30 j)" },
+    { cle: "rouge", label: "Rouge " },
+    { cle: "orange", label: "Orange" },
+    { cle: "vert", label: "Vert" },
   ];
   const visibles = spots.filter((s) => {
     const matchCommune = commune === "Toutes" || s.communes?.nom === commune;

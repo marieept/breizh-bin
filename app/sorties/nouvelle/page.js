@@ -21,10 +21,18 @@ export default function NouvelleSortie() {
 
   const maj = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
+  const minDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+  .toISOString()
+  .slice(0, 16);
+
   async function envoyer() {
     setErreur(null);
     if (!form.code || !form.spot_id || !form.date_heure || !form.organisateur) {
       setErreur("Merci de remplir tous les champs obligatoires.");
+      return;
+    }
+    if (new Date(form.date_heure) < new Date()) {
+      setErreur("La date doit être dans le futur.");
       return;
     }
     setEnvoi(true);
@@ -41,7 +49,12 @@ export default function NouvelleSortie() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", background: "#f5f0e8" }}>
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", background: "#f5f0e8", color: "#1c2b2d" }}>
+      <header style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px 4px" }}>
+        <span style={{ fontSize: 20, fontWeight: 700, color: TEAL }}>Breizh &amp; Bin</span>
+        <span style={{ fontSize: 13, color: "#555" }}>Rade de Brest</span>
+      </header>
+
       <main style={{ flex: 1, padding: 16 }}>
         <h1 style={{ fontSize: 26, color: TEAL }}>Créer une sortie</h1>
 
@@ -55,7 +68,7 @@ export default function NouvelleSortie() {
         </select>
 
         <label>Date et heure *</label>
-        <input style={champ} type="datetime-local" value={form.date_heure} onChange={maj("date_heure")} />
+        <input style={champ} type="datetime-local" min={minDate} value={form.date_heure} onChange={maj("date_heure")} />
 
         <label>Votre nom *</label>
         <input style={champ} value={form.organisateur} onChange={maj("organisateur")} />

@@ -223,27 +223,32 @@ export default function Carte() {
       </div>
 
       {/* Légende */}
-      <div style={{ display: "flex", justifyContent: "center", gap: 16, padding: "8px 16px", fontSize: 12, color: "#333", flexWrap: "wrap" }}>
-        {[
-          ["rouge", "> 90 j"],
-          ["orange", "30 à 90 j"],
-          ["vert", "< 30 j"],
-        ].map(([cle, texte]) => (
-          <span key={cle} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <span
-              style={{
-                width: 14,
-                height: 14,
-                borderRadius: "50%",
-                background: ETATS[cle].fill,
-                border: "2px solid white",
-                boxShadow: "0 0 0 1px #bbb",
-              }}
-            />
-            {ETATS[cle].label} : {texte}
-          </span>
-        ))}
-      </div>
+<div style={{ padding: "8px 16px", fontSize: 12, color: "#333", background: BEIGE }}>
+  <div style={{ textAlign: "center", fontWeight: 600, marginBottom: 4, color: "#222" }}>
+    Dernière collecte datant de :
+  </div>
+  <div style={{ display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
+    {[
+      ["rouge", "Plus de 90 j (ou jamais)"],
+      ["orange", "30 à 90 j"],
+      ["vert", "Moins de 30 j"],
+    ].map(([cle, texte]) => (
+      <span key={cle} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <span
+          style={{
+            width: 12,
+            height: 12,
+            borderRadius: "50%",
+            background: ETATS[cle].fill,
+            border: "2px solid white",
+            boxShadow: "0 0 0 1px #bbb",
+          }}
+        />
+        {texte}
+      </span>
+    ))}
+  </div>
+</div>
 
       {/* Navigation */}
       <Nav />

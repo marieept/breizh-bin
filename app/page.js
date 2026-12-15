@@ -16,13 +16,17 @@ export default function Accueil() {
         minHeight: "100dvh",
         width: "100%",
         maxWidth: "100vw",
-        overflowX: "hidden",
+        overflowX: "clip",
         boxSizing: "border-box",
         background: BEIGE,
         color: "#1c2b2d",
       }}
     >
-      <Header />
+      {/* En-tête + Navigation fixes en haut au scroll */}
+      <div style={{ position: "sticky", top: 0, zIndex: 1100, width: "100%" }}>
+        <Header />
+        <Nav />
+      </div>
 
       <main
         style={{
@@ -275,8 +279,6 @@ export default function Accueil() {
           </div>
         </section>
       </main>
-
-      <Nav />
     </div>
   );
 }

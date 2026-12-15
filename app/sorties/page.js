@@ -47,8 +47,16 @@ export default function Sorties() {
         .then(({ data }) => setPassees(data || []));
   }, []);
 
-  const communes = ["Toutes", ...new Set(sorties.map((s) => s.spots?.communes?.nom).filter(Boolean))];
+  const communes = [
+    "Toutes",
+    ...new Set(
+      [...sorties, ...passees]
+        .map((s) => s.spots?.communes?.nom)
+        .filter(Boolean)
+    ),
+  ];
   const visibles = sorties.filter((s) => commune === "Toutes" || s.spots?.communes?.nom === commune);
+  const passeesVisibles = passees.filter((s) => commune === "Toutes" || s.spots?.communes?.nom === commune);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", background: BEIGE, color: "#1c2b2d" }}>
@@ -116,10 +124,10 @@ export default function Sorties() {
           );
         })}
 
-        {passees.length > 0 && (
+        {passeesVisibles.length > 0 && (
           <>
             <h2 style={{ fontSize: 20, margin: "24px 0 0" }}>Sorties passées</h2>
-            {passees.map((s) => {
+            {passeesVisibles.map((s) => {
               const d = new Date(s.date_heure);
               return (
                 <Link
